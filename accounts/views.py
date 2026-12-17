@@ -1,3 +1,7 @@
+"""
+TR: Hesap görünümleri: kayıt, giriş/çıkış, profil, parola değiştirme ve parola sıfırlama.
+ES: Vistas de cuenta: registro, inicio/cierre de sesión, perfil, cambio y recuperación de contraseña.
+"""
 from django.contrib import messages
 from django.contrib.auth import login, views as auth_views
 from django.contrib.auth.decorators import login_required
@@ -12,6 +16,8 @@ from .forms import LoginForm, ProfileForm, RegisterForm
 
 
 def register(request):
+    # TR: Giriş yapmış kullanıcı kayıt sayfasını görmesin
+    # ES: Un usuario que ya inició sesión no necesita la página de registro
     if request.user.is_authenticated:
         return redirect("home")
 
@@ -31,10 +37,20 @@ class UserLoginView(auth_views.LoginView):
 
 
 class UserLogoutView(auth_views.LogoutView):
+    # TR: Çıkış sadece POST ile yapılır (Django 5 güvenlik kuralı)
+    # ES: El cierre de sesión solo se hace por POST (regla de seguridad de Django 5)
     pass
 
+
+# ----------------------------------------------------------------------
+# TR: Profil / ES: Perfil
+# ----------------------------------------------------------------------
 @login_required
 def profile(request):
+    """
+    TR: Kullanıcının bilgileri, rezervasyon özeti ve son rezervasyonları.
+    ES: Datos del usuario, resumen de sus reservas y sus últimas reservas.
+    """
     reservations = request.user.reservations.select_related("space")
     now = timezone.now()
     stats = {
@@ -62,10 +78,19 @@ def profile_edit(request):
 
 
 class UserPasswordChangeView(SuccessMessageMixin, auth_views.PasswordChangeView):
+    # TR: Giriş yapmış kullanıcı mevcut parolasını girerek yenisini belirler
+    # ES: El usuario con sesión iniciada pone su contraseña actual y elige una nueva
     template_name = "accounts/password_change.html"
     success_url = reverse_lazy("accounts:profile")
     success_message = "Parolanız başarıyla değiştirildi."
 
+
+# ----------------------------------------------------------------------
+# TR: Parola sıfırlama (e-posta ile) — Django'nun hazır, güvenli görünümleri kullanılır.
+#     Bağlantıdaki token tek kullanımlıktır ve süresi dolar.
+# ES: Recuperación de contraseña (por correo) — se usan las vistas seguras que trae Django.
+#     El token del enlace es de un solo uso y caduca.
+# ----------------------------------------------------------------------
 class UserPasswordResetView(auth_views.PasswordResetView):
     template_name = "accounts/password_reset.html"
     email_template_name = "accounts/emails/password_reset_email.txt"
