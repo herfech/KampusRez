@@ -1,7 +1,3 @@
-"""
-TR: Kullanıcıların yönetim panelinde gösterimi.
-ES: Cómo se muestran los usuarios en el panel de administración.
-"""
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
@@ -14,8 +10,6 @@ class CustomUserAdmin(UserAdmin):
     list_filter = ("role", "is_active")
     search_fields = ("username", "first_name", "last_name", "email", "school_number")
 
-    # TR: Hazır alanlara ek olarak KampüsRez alanlarını göster
-    # ES: Mostrar los campos de KampüsRez además de los campos estándar
     fieldsets = UserAdmin.fieldsets + (
         ("KampüsRez", {"fields": ("role", "school_number", "no_show_count", "restricted_until")}),
     )
