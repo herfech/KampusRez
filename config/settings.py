@@ -1,10 +1,3 @@
-"""
-TR: KampüsRez proje ayarları.
-ES: Configuración del proyecto KampüsRez.
-
-TR: Gizli bilgiler (SECRET_KEY vb.) koda yazılmaz; .env dosyasından okunur.
-ES: Los datos secretos (SECRET_KEY, etc.) no se escriben en el código; se leen del archivo .env.
-"""
 import os
 from pathlib import Path
 
